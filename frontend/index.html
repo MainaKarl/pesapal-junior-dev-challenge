@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GoDB Mini RDBMS</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>GoDB Admin</h1>
+            <p class="subtitle">Minimal In-Memory RDBMS Manager</p>
+        </header>
+
+        <main>
+            <section class="card console-section">
+                <h2>SQL Console</h2>
+                <div class="editor">
+                    <textarea id="sqlInput" placeholder="Enter SQL here... e.g. SELECT * FROM users"></textarea>
+                    <button id="runBtn" class="primary-btn">Run Query</button>
+                </div>
+                <div id="consoleOutput" class="output-area"></div>
+            </section>
+
+            <section class="card demo-section">
+                <h2>Quick CRUD Demo (Users Table)</h2>
+                <div class="controls">
+                    <button id="initTableBtn" class="secondary-btn">Init Table</button>
+                    <button id="refreshBtn" class="secondary-btn">Refresh Data</button>
+                    <button id="saveBtn" class="secondary-btn">Save DB</button>
+                    <button id="loadBtn" class="secondary-btn">Load DB</button>
+                </div>
+                
+                <div class="form-row">
+                    <input type="number" id="newId" placeholder="ID (INT)">
+                    <input type="text" id="newName" placeholder="Name (TEXT)">
+                    <button id="insertBtn" class="success-btn">Insert User</button>
+                </div>
+
+                <div id="tableContainer">
+                    <table id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

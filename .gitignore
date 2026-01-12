@@ -1,0 +1,21 @@
+# Binaries
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Mac
+.DS_Store
+
+# IDEs
+.idea/
+.vscode/
+
+# Go
+go.sum
+
+# Persistence Data
+*.json
+db.json
+testdb.json
