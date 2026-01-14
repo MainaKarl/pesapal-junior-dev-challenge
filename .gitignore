@@ -1,21 +1,6 @@
-# Binaries
-bin/
-*.exe
-*.dll
-*.so
-*.dylib
-
-# Mac
-.DS_Store
-
-# IDEs
+.gradle/
+build/
 .idea/
-.vscode/
-
-# Go
-go.sum
-
-# Persistence Data
-*.json
-db.json
-testdb.json
+*.iml
+.DS_Store
+out/
