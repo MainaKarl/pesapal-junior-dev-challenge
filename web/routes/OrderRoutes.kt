@@ -18,6 +18,32 @@ val orderItemIdGen = AtomicInteger(1)
 fun Application.registerOrderRoutes() {
     routing {
         route("/orders") {
+            // List all orders
+            get {
+                val result = QueryExecutor.execute(Select(
+                    columns = listOf("orders.id", "users.name"),
+                    table = "orders",
+                    joins = listOf(
+                        JoinClause("users", "orders.user_id", "users.id")
+                    )
+                ))
+                
+                when (result) {
+                    is QueryResult.ResultSet -> {
+                         // Simplify result for JSON
+                         val simpleList = result.rows.map { row ->
+                             OrderSummaryDTO(
+                                 id = (row["id"] ?: row["orders.id"]).toString().toInt(),
+                                 customer = (row["name"] ?: row["users.name"]).toString()
+                             )
+                         }
+                        call.respond(simpleList)
+                    }
+                    is QueryResult.Error -> call.respond(HttpStatusCode.InternalServerError, result.message)
+                    else -> call.respond(HttpStatusCode.InternalServerError)
+                }
+            }
+
             post {
                 val req = call.receive<OrderRequest>()
                 val newOrderId = orderIdGen.getAndIncrement()
@@ -30,30 +56,38 @@ fun Application.registerOrderRoutes() {
                 }
                 
                 // 2. Create Order Items (Transaction support is non-goal, so just do it)
+                println("Processing items: ${req.items}")
                 for (item in req.items) {
                     // Check stock first?
                     // Fetch product to check price/stock?
                     val productRes = QueryExecutor.execute(Select(listOf("stock"), "products", where = WhereClause("id", "=", item.productId)))
                     if (productRes is QueryResult.ResultSet && productRes.rows.isNotEmpty()) {
                         val stock = (productRes.rows[0]["stock"] ?: productRes.rows[0]["products.stock"]).toString().toInt()
+                        println("Product ${item.productId} stock: $stock, requested: ${item.quantity}")
+                        
                         if (stock >= item.quantity) {
                             // Update Stock
-                            QueryExecutor.execute(Update(
+                            val updateRes = QueryExecutor.execute(Update(
                                 "products", 
                                 mapOf("stock" to (stock - item.quantity)),
                                 WhereClause("id", "=", item.productId)
                             ))
+                            println("Stock update result: $updateRes")
+
                             // Insert Item
-                            QueryExecutor.execute(Insert("order_items", listOf(
+                            val insertRes = QueryExecutor.execute(Insert("order_items", listOf(
                                 orderItemIdGen.getAndIncrement(),
                                 newOrderId,
                                 item.productId,
                                 item.quantity
                             )))
+                            println("Order item insert result: $insertRes")
                         } else {
                             // Warning: Stock insufficient, skipping item (in real app, rollback or error)
                             println("Insufficient stock for product ${item.productId}")
                         }
+                    } else {
+                         println("Product ${item.productId} not found!")
                     }
                 }
 
@@ -81,8 +115,9 @@ fun Application.registerOrderRoutes() {
                     joins = listOf(
                         JoinClause("users", "orders.user_id", "users.id"),
                         JoinClause("order_items", "orders.id", "order_items.order_id"),
-                        JoinClause("products", "products.id", "order_items.product_id")
+                        JoinClause("products", "order_items.product_id", "products.id")
                     ),
+
                     where = WhereClause("orders.id", "=", id)
                 ))
                 

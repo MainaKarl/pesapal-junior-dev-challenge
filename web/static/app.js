@@ -9,7 +9,7 @@ const overlay = document.getElementById('overlay');
 const cartItemsContainer = document.getElementById('cart-items');
 const cartTotalEl = document.getElementById('cartTotal');
 const cartCountEl = document.getElementById('cartCount');
-const userIdInput = document.getElementById('userIdInput');
+
 
 // Initialize
 async function init() {
@@ -110,11 +110,12 @@ function toggleCart(forceOpen = null) {
 }
 
 async function checkout() {
-    const userId = parseInt(userIdInput.value);
-    if (!userId) {
+    const userId = 1; // Default user ID for now
+    // const userId = parseInt(userIdInput.value);
+    /* if (!userId) {
         alert("Please enter a valid User ID");
         return;
-    }
+    } */
 
     if (Object.keys(cart).length === 0) {
         alert("Cart is empty");

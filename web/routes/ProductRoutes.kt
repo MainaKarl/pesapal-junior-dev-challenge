@@ -18,19 +18,59 @@ fun Application.registerProductRoutes() {
                 val result = QueryExecutor.execute(Select(listOf("*"), "products"))
                 when (result) {
                     is QueryResult.ResultSet -> {
-                        val products = result.rows.map { row ->
-                            // Careful with types, they are Any? in map
-                            ProductDTO(
-                                id = (row["id"] ?: row["products.id"]).toString().toInt(),
-                                name = (row["name"] ?: row["products.name"]).toString(),
-                                price = (row["price"] ?: row["products.price"]).toString().toInt(),
-                                stock = (row["stock"] ?: row["products.stock"]).toString().toInt()
-                            )
+                        try {
+                            val products = result.rows.map { row ->
+                                // Debug logging
+                                // println("Mapping row keys: ${row.keys}")
+                                ProductDTO(
+                                    id = (row["id"] ?: row["products.id"]).toString().toInt(),
+                                    name = (row["name"] ?: row["products.name"]).toString(),
+                                    price = (row["price"] ?: row["products.price"]).toString().toInt(),
+                                    stock = (row["stock"] ?: row["products.stock"]).toString().toInt()
+                                )
+                            }
+                            call.respond(products)
+                        } catch (e: Exception) {
+                            println("Error mapping products: ${e.message}")
+                            e.printStackTrace()
+                            call.respond(HttpStatusCode.InternalServerError, "Mapping Error: ${e.message}")
                         }
-                        call.respond(products)
                     }
                     is QueryResult.Error -> call.respond(HttpStatusCode.InternalServerError, result.message)
                     else -> call.respond(HttpStatusCode.InternalServerError, "Unexpected result type")
+                }
+            }
+
+            // Get single product
+            get("/{id}") {
+                val id = call.parameters["id"]?.toIntOrNull()
+                if (id == null) {
+                    call.respond(HttpStatusCode.BadRequest, "Invalid ID")
+                    return@get
+                }
+                
+                val result = QueryExecutor.execute(Select(listOf("*"), "products", where = WhereClause("id", "=", id)))
+                when(result) {
+                    is QueryResult.ResultSet -> {
+                        if (result.rows.isEmpty()) {
+                            call.respond(HttpStatusCode.NotFound, "Product not found")
+                        } else {
+                            try {
+                                val row = result.rows.first()
+                                val product = ProductDTO(
+                                    id = (row["id"] ?: row["products.id"]).toString().toInt(),
+                                    name = (row["name"] ?: row["products.name"]).toString(),
+                                    price = (row["price"] ?: row["products.price"]).toString().toInt(),
+                                    stock = (row["stock"] ?: row["products.stock"]).toString().toInt()
+                                )
+                                call.respond(product)
+                            } catch (e: Exception) {
+                                call.respond(HttpStatusCode.InternalServerError, "Mapping Error: ${e.message}")
+                            }
+                        }
+                    }
+                    is QueryResult.Error -> call.respond(HttpStatusCode.InternalServerError, result.message)
+                    else -> call.respond(HttpStatusCode.InternalServerError)
                 }
             }
 

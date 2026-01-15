@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniShop - SQL Playground</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <div class="header-left">
+                <div class="logo">MiniShop RDBMS</div>
+                <nav class="main-nav">
+                    <a href="/">Store</a>
+                    <a href="/sql.html" class="active">SQL Playground</a>
+                </nav>
+            </div>
+        </header>
+
+        <div class="playground-container">
+            <h1>SQL Playground</h1>
+            <p>Execute raw SQL queries against the in-memory database.</p>
+
+            <textarea id="sqlInput" placeholder="SELECT * FROM products WHERE price > 20000;"></textarea>
+            <button id="executeBtn">Execute Query</button>
+
+            <div id="resultContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const executeBtn = document.getElementById('executeBtn');
+        const sqlInput = document.getElementById('sqlInput');
+        const resultContainer = document.getElementById('resultContainer');
+
+        executeBtn.addEventListener('click', async () => {
+            const query = sqlInput.value;
+            resultContainer.innerHTML = 'Executing...';
+
+            try {
+                const response = await fetch('/sql', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: query
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || response.statusText);
+                }
+
+                renderResult(result);
+            } catch (error) {
+                resultContainer.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        });
+
+        function renderResult(result) {
+            resultContainer.innerHTML = '';
+
+            if (result.type === 'Error') {
+                resultContainer.innerHTML = `<div class="error">Error: ${result.message}</div>`;
+                return;
+            }
+
+            if (result.type === 'Success') {
+                resultContainer.innerHTML = `<div class="success">${result.message}</div>`;
+                return;
+            }
+
+            if (result.type === 'ResultSet') {
+                if (result.data.length === 0) {
+                    resultContainer.innerHTML = '<div class="success">Query returned 0 rows.</div>';
+                    return;
+                }
+
+                const table = document.createElement('table');
+                const thead = document.createElement('thead');
+                const tbody = document.createElement('tbody');
+
+                // Headers
+                const headers = Object.keys(result.data[0]);
+                const trHead = document.createElement('tr');
+                headers.forEach(h => {
+                    const th = document.createElement('th');
+                    th.textContent = h;
+                    trHead.appendChild(th);
+                });
+                thead.appendChild(trHead);
+
+                // Body
+                result.data.forEach(row => {
+                    const tr = document.createElement('tr');
+                    headers.forEach(h => {
+                        const td = document.createElement('td');
+                        td.textContent = row[h];
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+
+                table.appendChild(thead);
+                table.appendChild(tbody);
+                resultContainer.appendChild(table);
+            }
+        }
+    </script>
+</body>
+
+</html>
