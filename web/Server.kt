@@ -74,28 +74,30 @@ object Server {
             )))
             
             // Seed some data
-            val seedSql = """
-                INSERT INTO products VALUES (1, 'Keyboard', 2500, 10);
-                INSERT INTO products VALUES (2, 'Mouse', 1200, 20);
-                INSERT INTO users VALUES (1, 'alice@example.com', 'Alice');
-            """.trimIndent()
-            
-            // We need to parse seed strings or manually call Insert AST
-            // Let's use parser for convenience here
-            // But we don't have the Parser accessible easily as a static helper? 
-            // We can instantiate it.
-            
-            val lexer = db.parser.Lexer(seedSql.replace("\n", " "))
-            val tokens = lexer.tokenize()
-            val parser = db.parser.Parser(tokens)
-            // Parse multiple? Parser only parses one statement.
-            // Split by ';'
-            
-            seedSql.split(";").filter { it.isNotBlank() }.forEach { sql ->
-                val l = db.parser.Lexer(sql + ";")
-                val t = l.tokenize()
-                val p = db.parser.Parser(t)
-                QueryExecutor.execute(p.parse())
+            // Seed data from file
+            val seedFile = File("db/seed.sql")
+            if (seedFile.exists()) {
+                val seedSql = seedFile.readText()
+                println("Seeding database from db/seed.sql...")
+                
+                seedSql.split(";").filter { it.isNotBlank() }.forEach { sql ->
+                    try {
+                        val cleanSql = sql.trim()
+                        if (cleanSql.isNotEmpty() && !cleanSql.startsWith("--")) {
+                             val l = db.parser.Lexer(cleanSql + ";") // Append ; back for parser
+                             val t = l.tokenize()
+                             val p = db.parser.Parser(t)
+                             QueryExecutor.execute(p.parse())
+                        }
+                    } catch (e: Exception) {
+                        // Ignore unique constraint errors on restart or comments
+                        if (!e.message.toString().contains("already exists")) {
+                             println("Seed Warning: ${e.message}")
+                        }
+                    }
+                }
+            } else {
+                println("No seed file found at db/seed.sql")
             }
             
         } catch (e: Exception) {

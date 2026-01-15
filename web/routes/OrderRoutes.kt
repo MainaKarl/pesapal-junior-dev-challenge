@@ -78,10 +78,9 @@ fun Application.registerOrderRoutes() {
                 val result = QueryExecutor.execute(Select(
                     columns = listOf("orders.id", "users.name", "products.name", "order_items.quantity"),
                     table = "orders",
-                    joins = listOf(
                         JoinClause("users", "orders.user_id", "users.id"),
                         JoinClause("order_items", "orders.id", "order_items.order_id"),
-                        JoinClause("products", "products.id", "order_items.product_id")
+                        JoinClause("products", "order_items.product_id", "products.id")
                     ),
                     where = WhereClause("orders.id", "=", id)
                 ))
