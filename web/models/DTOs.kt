@@ -27,3 +27,16 @@ data class OrderResponse(
     val orderId: Int,
     val status: String
 )
+
+@Serializable
+data class OrderSummaryDTO(
+    val id: Int,
+    val customer: String
+)
+
+@Serializable
+data class SqlResult(
+    val type: String,
+    val message: String? = null,
+    val data: List<Map<String, String>>? = null
+)

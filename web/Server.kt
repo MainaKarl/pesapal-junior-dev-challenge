@@ -14,7 +14,12 @@ import web.routes.registerOrderRoutes
 import db.executor.QueryExecutor
 import db.ast.CreateTable
 import db.ast.ColumnDefinition
+import db.ast.Select
+import db.executor.QueryResult
+import io.ktor.http.HttpStatusCode
 import java.io.File
+
+import web.routes.registerSqlRoutes
 
 object Server {
     fun start() {
@@ -31,8 +36,18 @@ object Server {
             
             registerProductRoutes()
             registerOrderRoutes()
+            registerSqlRoutes()
 
             routing {
+                get("/debug/users") {
+                     val result = QueryExecutor.execute(Select(listOf("*"), "users"))
+                     if (result is QueryResult.ResultSet) {
+                         call.respond(result.rows.map { it.toString() })
+                     } else {
+                         call.respond(HttpStatusCode.InternalServerError, result.toString())
+                     }
+                }
+
                 staticFiles("/", File("web/static")) {
                     default("index.html")
                 }
@@ -77,10 +92,13 @@ object Server {
             // Seed data from file
             val seedFile = File("db/seed.sql")
             if (seedFile.exists()) {
-                val seedSql = seedFile.readText()
-                println("Seeding database from db/seed.sql...")
+                val seedSql = seedFile.readLines()
+                    .filter { !it.trim().startsWith("--") }
+                    .joinToString(" ")
                 
-                seedSql.split(";").filter { it.isNotBlank() }.forEach { sql ->
+                println("Seeding database...")
+                
+                seedSql.split(";").forEach { sql ->
                     try {
                         val cleanSql = sql.trim()
                         if (cleanSql.isNotEmpty() && !cleanSql.startsWith("--")) {
