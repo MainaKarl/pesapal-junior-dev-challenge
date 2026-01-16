@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniShop | Premium Tech</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="header-left">
+                <div class="logo">MiniShop</div>
+                <nav class="main-nav">
+                    <a href="/">SQL Playground</a>
+                    <a href="/store.html" class="active">Store</a>
+                </nav>
+            </div>
+
+            <button class="cart-btn" onclick="toggleCart()">
+                Cart <span id="cartCount" class="badge">0</span>
+            </button>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Upgrade Your Setup</h1>
+            <p>Premium peripherals for the modern developer.</p>
+        </section>
+
+        <!-- Products Grid -->
+        <main>
+            <div id="products-grid" class="grid">
+                <!-- Products injected here -->
+            </div>
+        </main>
+
+        <!-- Cart Sidebar -->
+        <div id="cart-sidebar" class="cart-sidebar">
+            <div class="cart-header">
+                <h2>Your Cart</h2>
+                <button onclick="toggleCart()" class="close-btn">&times;</button>
+            </div>
+            <div id="cart-items" class="cart-items">
+                <!-- Cart items here -->
+            </div>
+            <div class="cart-footer">
+                <div class="total">Total: <span id="cartTotal">0</span> KES</div>
+                <button onclick="checkout()" class="checkout-btn">Checkout</button>
+            </div>
+        </div>
+        <div id="overlay" class="overlay" onclick="toggleCart()"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
